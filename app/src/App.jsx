@@ -4,6 +4,7 @@ import FilterSidebar from './components/FilterSidebar.jsx';
 import DutyList from './components/DutyList.jsx';
 import SavedDuties from './components/SavedDuties.jsx';
 import { joinData } from './utils/joinData.js';
+import { matchesSearch } from './utils/search.js';
 import { DAY_LABELS } from './utils/timeUtils.js';
 
 // v2 because we changed the duty id format from
@@ -282,38 +283,6 @@ function filterMatch(d, f) {
   if (f.sameDepotOnly && !d.same_depot) return false;
   if (f.singleRouteOnly && d.routes.length > 1) return false;
   if ((d.deadhead_min ?? 0) > f.maxDeadheadMin) return false;
-  if (f.search.trim()) {
-    const tokens = f.search
-      .toLowerCase()
-      .split(/[\s,]+/)
-      .map((t) => t.trim())
-      .filter(Boolean);
-    if (tokens.length) {
-      // For split-week rosters, all profile-level identifiers are
-      // searchable so e.g. roster 7018 (primary daily 65) is found by
-      // searching for "78" too.
-      const profileBits = (d.profiles ?? []).flatMap((p) => [
-        p.daily_duty_number,
-        p.start_location,
-        p.end_location,
-      ]);
-      const haystack = [
-        d.roster_number,
-        d.daily_duty_number,
-        d.duty_type,
-        d.start_location,
-        d.end_location,
-        ...profileBits,
-        ...(d.routes ?? []),
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      // Multi-token search is OR-matching: a duty matches if ANY of the
-      // entered terms is found. This makes "320, 324" return duties driving
-      // either route, which is the natural reading for comma-separated lists.
-      if (!tokens.some((t) => haystack.includes(t))) return false;
-    }
-  }
+  if (!matchesSearch(d, f.search)) return false;
   return true;
 }

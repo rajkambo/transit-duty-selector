@@ -291,14 +291,14 @@ export default function FilterSidebar({ filters, setFilters, totals, allRoutes }
       </label>
 
       <label className="block text-base font-semibold text-slate-800 mb-1">
-        Search (route, depot, roster #)
+        Search (route, depot, roster #, line, block)
       </label>
       <input
         type="search"
         className="w-full border border-slate-300 rounded-lg px-3 py-2 text-base"
         value={filters.search}
         onChange={(e) => update({ search: e.target.value })}
-        placeholder="e.g. 320, 324 or SUST or 8363"
+        placeholder="e.g. 320-21, line 320, block 21 or SUST"
       />
       <p className="text-sm text-slate-500 mt-1">
         Separate multiple terms with commas or spaces — matches any of them.
