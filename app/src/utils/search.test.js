@@ -76,3 +76,21 @@ test('preserves legacy OR searches and matches empty searches', () => {
   assert.equal(matchesSearch(duty, 'SUST'), true);
   assert.equal(matchesSearch(duty, ''), true);
 });
+
+test('treats separator-only queries as empty and preserves comma OR searches', () => {
+  const duty = makeDuty();
+  for (const query of [',', ',,,', ' , ,\t,  ']) {
+    assert.equal(matchesSearch(duty, query), true, JSON.stringify(query));
+  }
+  assert.equal(matchesSearch(duty, ', 324,'), true);
+  assert.equal(matchesSearch(duty, ', 999,'), false);
+});
+
+test('does not split punctuation inside an invalid route token', () => {
+  const duty = makeDuty({ routes: ['320'] });
+  assert.equal(matchesSearch(duty, '320.99'), false);
+  assert.equal(matchesSearch(duty, '320.99, 999'), false);
+  assert.equal(matchesSearch(duty, '320.99, SUST'), true);
+  assert.equal(matchesSearch(duty, '320'), true);
+  assert.equal(matchesSearch(duty, 'block 320 - 21, 999'), true);
+});

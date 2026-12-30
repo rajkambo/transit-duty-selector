@@ -1,5 +1,5 @@
 const SEARCH_TOKEN_RE =
-  /(?:\b(?:line|block)\s+)?\d+\s*(?:[-–]\s*\d+)?\b|[^\s,]+/gi;
+  /(?:^|[\s,]+)((?:(?:line|block)\s+)?\d+(?:\s*[-–]\s*\d+)?(?=$|[\s,])|[^\s,]+)/gi;
 
 const LINE_BLOCK_PAIR_RE = /^(?:(?:line|block)\s+)?(\d+)\s*[-–]\s*(\d+)$/i;
 const LINE_NUMBER_RE = /^line\s+(\d+)$/i;
@@ -8,7 +8,8 @@ const BLOCK_NUMBER_RE = /^block\s+(\d+)$/i;
 export function matchesSearch(duty, search) {
   if (!search.trim()) return true;
 
-  const tokens = search.match(SEARCH_TOKEN_RE) ?? [];
+  const tokens = Array.from(search.matchAll(SEARCH_TOKEN_RE), (match) => match[1]);
+  if (!tokens.length) return true;
   const profiles = duty.profiles ?? [];
   const pieces = profiles.flatMap((profile) => profile.pieces ?? []);
   const profileBits = profiles.flatMap((profile) => [
